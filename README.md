@@ -38,6 +38,17 @@ rejects the credentials, the relay logs the reason (for example
 status 1 rather than running unauthenticated or retrying bad credentials. Check
 the account name and password, then restart it.
 
+That only applies until the relay has connected successfully once. If SASL fails
+on a later reconnect, the credentials are known to be good and services are
+probably still coming back up, so the relay retries instead.
+
+## Reconnecting
+
+If the IRC connection fails or drops, the relay reconnects with exponential
+backoff: about 5 seconds at first, doubling up to 5 minutes, with random jitter.
+The delay starts over once a connection has lasted a minute. A connection that
+goes silent is pinged after 60 seconds and dropped after 180.
+
 `.env` now holds a password: it's already in `.gitignore`, but also make it
 readable only by the user that runs the relay (`chmod 600 .env`).
 
